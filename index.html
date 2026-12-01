@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Günlük Hedefler</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hedefler">
+<meta name="theme-color" content="#14161e">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#14161e; --card:#1e2130; --card2:#262a3c; --text:#eef0f7; --muted:#8d92a8;
+    --accent:#7c5cff; --ok:#3ecf8e; --warn:#ffb547; --bad:#ff5c7a; --line:#2f3448;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:16px}
+  body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px)}
+  .wrap{max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .ring{position:relative;width:84px;height:84px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+  h1{font-size:22px;margin:0 0 2px}
+  .sub{color:var(--muted);font-size:14px}
+  .banner{border-radius:14px;padding:11px 14px;margin:0 0 12px;font-size:14px;line-height:1.4}
+  .banner.warn{background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.35);color:#ffd28a}
+  .banner.bad{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.4);color:#ff9fb1}
+  .banner.ok{background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35);color:#8ef0c0}
+  .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;border:1px solid transparent}
+  .card.done{border-color:rgba(62,207,142,.45)}
+  .card.running{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+  .row{display:flex;align-items:center;gap:10px}
+  .emoji{font-size:24px;width:34px;text-align:center;flex:none}
+  .name{font-weight:600;flex:1;line-height:1.25}
+  .streak{font-size:13px;color:var(--warn);background:rgba(255,181,71,.1);padding:3px 8px;border-radius:20px;white-space:nowrap}
+  .streak.zero{color:var(--muted);background:var(--card2)}
+  .bar{height:8px;background:var(--card2);border-radius:8px;overflow:hidden;margin:12px 0 6px}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .3s}
+  .card.done .bar i{background:var(--ok)}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+  .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  button{font:inherit;color:var(--text);background:var(--card2);border:0;border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer}
+  button:active{opacity:.7}
+  button.primary{background:var(--accent);font-weight:600;flex:1}
+  button.stop{background:var(--bad);font-weight:600;flex:1;font-variant-numeric:tabular-nums}
+  button.okbtn{background:var(--ok);color:#06281a;font-weight:600}
+  button:disabled{opacity:1}
+  button.ghost{background:transparent;border:1px solid var(--line)}
+  a.link{color:var(--accent);font-size:14px;text-decoration:none;padding:10px 4px}
+  .week{display:flex;gap:6px;margin-top:12px}
+  .day{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .dot{margin:5px auto 0;width:34px;height:34px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid transparent}
+  .dot.on{background:var(--ok);color:#06281a}
+  .dot.today{border-color:var(--accent)}
+  .dot.future{opacity:.35}
+  h2{font-size:16px;margin:22px 0 10px;color:var(--muted);font-weight:600}
+  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}
+  .heat span{aspect-ratio:1;border-radius:4px;background:var(--card2)}
+  .heat span.l1{background:#3a2f73}.heat span.l2{background:#5641b3}.heat span.l3{background:#7c5cff}.heat span.l4{background:var(--ok)}
+  .heat span.fut{background:transparent}
+  .heat span.tod{outline:2px solid var(--text);outline-offset:-1px}
+  .legend{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin-top:8px;justify-content:flex-end}
+  .legend span{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .foot{display:flex;gap:8px;margin-top:22px}
+  .foot button{flex:1}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .modal.open{display:flex}
+  .sheet{background:var(--bg);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+  .sheet h3{margin:0 0 12px}
+  .edit{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px}
+  .edit .r{display:flex;gap:8px;margin-bottom:8px}
+  input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+  input.em{width:56px;flex:none;text-align:center}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+  textarea{height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .small{font-size:13px;color:var(--muted);line-height:1.45}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="ring">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="35" fill="none" stroke="#262a3c" stroke-width="9"/>
+        <circle id="ringFg" cx="42" cy="42" r="35" fill="none" stroke="#7c5cff" stroke-width="9" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9"/>
+      </svg>
+      <div class="pct" id="pct">0%</div>
+    </div>
+    <div>
+      <h1 id="title">Bugün</h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+  </header>
+
+  <div id="banner"></div>
+  <div id="list"></div>
+
+  <h2>Son 15 hafta</h2>
+  <div class="heat" id="heat"></div>
+  <div class="legend">az <span style="background:#3a2f73"></span><span style="background:#5641b3"></span><span style="background:#7c5cff"></span><span style="background:#3ecf8e"></span> hepsi</div>
+
+  <div class="foot">
+    <button class="ghost" onclick="openEdit()">⚙️ Hedefleri düzenle</button>
+    <button class="ghost" onclick="openBackup()">💾 Yedek</button>
+  </div>
+</div>
+
+<div class="modal" id="editModal"><div class="sheet">
+  <h3>Hedefleri düzenle</h3>
+  <div id="editList"></div>
+  <button class="ghost" style="width:100%;margin-bottom:10px" onclick="addTask()">＋ Yeni hedef ekle</button>
+  <div class="row"><button class="ghost" style="flex:1" onclick="closeModal('editModal')">Vazgeç</button><button class="primary" onclick="saveEdit()">Kaydet</button></div>
+</div></div>
+
+<div class="modal" id="backupModal"><div class="sheet">
+  <h3>Yedek</h3>
+  <p class="small">Kayıtların yalnızca bu telefonda tutulur. Ara sıra aşağıdaki metni kopyalayıp Notlar'a yapıştır. Telefon değişirse ya da uygulamayı silip yeniden eklersen buraya yapıştırıp “Geri yükle”ye bas.</p>
+  <textarea id="backupText"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="ghost" style="flex:1" onclick="copyBackup()">📋 Kopyala</button>
+    <button class="ghost" style="flex:1" onclick="restoreBackup()">⤴️ Geri yükle</button>
+  </div>
+  <button class="primary" style="width:100%;margin-top:10px" onclick="closeModal('backupModal')">Kapat</button>
+</div></div>
+
+<script>
+const KEY = 'gunluk-hedefler-v2';
+const DEFAULT_TASKS = [
+  {id:'is',    emoji:'💼', name:'İş arama',                          type:'min',  target:0},
+  {id:'mkt',   emoji:'🎮', name:'Marketing & oyun sektörü çalışması', type:'min',  target:0, link:'https://claude.ai/new'},
+  {id:'eko',   emoji:'📈', name:'Ekonomi okuması',                   type:'min',  target:0},
+  {id:'roman', emoji:'📖', name:'Roman',                             type:'min',  target:30},
+  {id:'spor',  emoji:'🏋️', name:'Spor salonu',                       type:'week', target:4}
+];
+const DAYS = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const REMIND_HOUR = 20; // bu saatten sonra bitmeyen hedefler kırmızı uyarı verir
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+if (!state || !Array.isArray(state.tasks)) state = {tasks: DEFAULT_TASKS, log: {}, done: {}, timer: null};
+if (!state.log) state.log = {};
+if (!state.done) state.done = {};
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+// ---- tarih yardımcıları ----
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays = (d,n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; };
+const weekStart = d => addDays(d, -((d.getDay()+6)%7));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtMin = m => m >= 60 ? `${Math.floor(m/60)} sa${m%60 ? ' '+(m%60)+' dk' : ''}` : `${m} dk`;
+
+const val = (date, id) => (state.log[date] && state.log[date][id]) || 0;
+function setVal(date, id, v){
+  if (!state.log[date]) state.log[date] = {};
+  state.log[date][id] = Math.max(0, v);
+  save();
+}
+const minTasks = () => state.tasks.filter(t => t.type === 'min');
+const weekTasks = () => state.tasks.filter(t => t.type === 'week');
+// Esnek: o gün bir şey yaptıysan (süre girdiysen ya da ✓ dediysen) gün sayılır. Süre hedefi sadece yol gösterir.
+const isDone = (t, date) => val(date, t.id) > 0 || !!(state.done[date] && state.done[date][t.id]);
+function toggleDone(id){
+  const d = dkey(new Date());
+  if (!state.done[d]) state.done[d] = {};
+  state.done[d][id] = !state.done[d][id];
+  save(); render();
+}
+function weekMinutes(t, anyDay){
+  const ws = weekStart(anyDay); let m = 0;
+  for (let i=0;i<7;i++) m += val(dkey(addDays(ws,i)), t.id);
+  return m;
+}
+function dayRatio(date){
+  const ts = minTasks();
+  if (!ts.length) return 0;
+  return ts.filter(t => isDone(t, date)).length / ts.length;
+}
+function weekCount(t, anyDay){
+  const ws = weekStart(anyDay); let c = 0;
+  for (let i=0;i<7;i++) if (val(dkey(addDays(ws,i)), t.id)) c++;
+  return c;
+}
+function streak(t){
+  const now = new Date();
+  if (t.type === 'min'){
+    let d = isDone(t, dkey(now)) ? now : addDays(now,-1), n = 0;
+    while (n < 3650 && isDone(t, dkey(d))) { n++; d = addDays(d,-1); }
+    return {n, unit:'gün'};
+  } else {
+    let w = weekStart(now), n = 0;
+    if (weekCount(t, w) < t.target) w = addDays(w,-7);
+    while (n < 520 && weekCount(t, w) >= t.target) { n++; w = addDays(w,-7); }
+    return {n, unit:'hafta'};
+  }
+}
+
+// ---- zamanlayıcı ----
+function startTimer(id){
+  if (state.timer) stopTimer();
+  state.timer = {id, start: Date.now()};
+  save(); render();
+}
+function stopTimer(){
+  const tm = state.timer; if (!tm) return;
+  const mins = Math.round((Date.now() - tm.start) / 60000);
+  if (mins >= 1) {
+    const date = dkey(new Date(tm.start));
+    setVal(date, tm.id, val(date, tm.id) + mins);
+  }
+  state.timer = null; save(); render();
+}
+function addMin(id, m){ const d = dkey(new Date()); setVal(d, id, val(d,id) + m); render(); }
+function toggleDay(id, date){ setVal(date, id, val(date,id) ? 0 : 1); render(); }
+
+function elapsedText(){
+  if (!state.timer) return '';
+  const s = Math.floor((Date.now() - state.timer.start)/1000);
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
+  return (h ? h+':'+pad(m) : m) + ':' + pad(sec);
+}
+
+// ---- çizim ----
+function render(){
+  const now = new Date(), today = dkey(now);
+  document.getElementById('title').textContent = now.toLocaleDateString('tr-TR', {weekday:'long'});
+  document.getElementById('subtitle').textContent = now.toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'});
+
+  const r = dayRatio(today);
+  document.getElementById('pct').textContent = Math.round(r*100) + '%';
+  const fg = document.getElementById('ringFg');
+  fg.style.strokeDashoffset = 219.9 * (1 - r);
+  fg.style.stroke = r >= 1 ? '#3ecf8e' : '#7c5cff';
+
+  // uyarılar
+  const msgs = [];
+  const left = minTasks().filter(t => !isDone(t, today));
+  const daysLeft = 7 - ((now.getDay()+6)%7); // bugün dahil
+  weekTasks().forEach(t => {
+    const need = t.target - weekCount(t, now);
+    if (need > 0 && !val(today, t.id)) {
+      if (need >= daysLeft) msgs.push(['bad', `${t.emoji} Bu hafta ${t.target} hedefi için <b>bugün ${esc(t.name.toLowerCase())}</b> gerekiyor (${need} gün eksik, ${daysLeft} gün kaldı).`]);
+      else if (need === daysLeft - 1) msgs.push(['warn', `${t.emoji} ${esc(t.name)}: bu hafta ${need} gün daha lazım, sadece ${daysLeft} gün kaldı.`]);
+    }
+  });
+  if (left.length && now.getHours() >= REMIND_HOUR)
+    msgs.push(['warn', `⏰ Bugün henüz dokunmadıkların: ${left.map(t => esc(t.name)).join(', ')}. Biraz bile olsa sayılır.`]);
+  if (!left.length && minTasks().length) msgs.push(['ok', '🎉 Bugün hepsine vakit ayırdın!']);
+  document.getElementById('banner').innerHTML = msgs.map(([c,m]) => `<div class="banner ${c}">${m}</div>`).join('');
+
+  // kartlar
+  document.getElementById('list').innerHTML = state.tasks.map(t => {
+    const st = streak(t);
+    const badge = `<span class="streak ${st.n ? '' : 'zero'}">🔥 ${st.n} ${st.unit}</span>`;
+    if (t.type === 'min'){
+      const v = val(today, t.id), done = isDone(t, today), run = state.timer && state.timer.id === t.id;
+      const wk = weekMinutes(t, now);
+      const goal = t.target > 0
+        ? `<div class="bar"><i style="width:${Math.min(100, v/t.target*100)}%"></i></div>
+           <div class="meta"><span>Bugün ${fmtMin(v)} · öneri ${fmtMin(t.target)}${v > t.target ? ' 💪' : ''}</span><span>Bu hafta ${fmtMin(wk)}</span></div>`
+        : `<div class="meta" style="margin-top:10px"><span>Bugün ${v ? fmtMin(v) : (done ? 'yapıldı' : '—')}</span><span>Bu hafta ${fmtMin(wk)}</span></div>`;
+      return `<div class="card ${done?'done':''} ${run?'running':''}">
+        <div class="row"><div class="emoji">${esc(t.emoji)}</div><div class="name">${esc(t.name)}</div>${badge}</div>
+        ${goal}
+        <div class="btns">
+          <button class="${done ? 'okbtn' : ''}" onclick="toggleDone('${t.id}')" ${v>0?'disabled':''}>${done ? '✓ Yaptım' : '○ Yaptım'}</button>
+          ${run ? `<button class="stop" onclick="stopTimer()">■ Durdur <span class="clock">${elapsedText()}</span></button>`
+                : `<button class="primary" onclick="startTimer('${t.id}')">▶ Süre tut</button>`}
+          <button onclick="addMin('${t.id}',15)">+15</button>
+          <button onclick="addMin('${t.id}',-15)">−15</button>
+        </div>
+        ${t.link ? `<a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">↗ Aç</a>` : ''}
+      </div>`;
+    } else {
+      const ws = weekStart(now), c = weekCount(t, now);
+      const dots = DAYS.map((dn,i) => {
+        const d = addDays(ws,i), k = dkey(d), fut = d > now;
+        return `<div class="day">${dn}<div class="dot ${val(k,t.id)?'on':''} ${k===today?'today':''} ${fut?'future':''}"
+          ${fut ? '' : `onclick="toggleDay('${t.id}','${k}')"`}>${val(k,t.id)?'✓':''}</div></div>`;
+      }).join('');
+      return `<div class="card ${c>=t.target?'done':''}">
+        <div class="row"><div class="emoji">${esc(t.emoji)}</div><div class="name">${esc(t.name)}</div>${badge}</div>
+        <div class="bar"><i style="width:${Math.min(100, c/t.target*100)}%"></i></div>
+        <div class="meta"><span>Bu hafta ${c} / ${t.target} gün</span><span>gittiğin güne dokun</span></div>
+        <div class="week">${dots}</div>
+      </div>`;
+    }
+  }).join('');
+
+  // ısı haritası
+  const start = addDays(weekStart(now), -14*7);
+  let cells = '';
+  for (let i=0;i<15*7;i++){
+    const d = addDays(start,i), k = dkey(d);
+    if (d > now) { cells += '<span class="fut"></span>'; continue; }
+    const q = dayRatio(k);
+    const l = q >= 1 ? 4 : q >= .66 ? 3 : q >= .33 ? 2 : q > 0 ? 1 : 0;
+    cells += `<span class="l${l} ${k===today?'tod':''}" title="${k}"></span>`;
+  }
+  document.getElementById('heat').innerHTML = cells;
+}
+
+// ---- düzenleme ----
+let draft = [];
+function openEdit(){ draft = JSON.parse(JSON.stringify(state.tasks)); drawEdit(); document.getElementById('editModal').classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function readDraft(){
+  document.querySelectorAll('#editList .edit').forEach((el,i) => {
+    const q = s => el.querySelector(s).value.trim();
+    draft[i].emoji = q('.f-emoji') || '•';
+    draft[i].name = q('.f-name') || 'Hedef';
+    draft[i].type = q('.f-type');
+    const n = parseInt(q('.f-target')) || 0;
+    draft[i].target = draft[i].type === 'week' ? Math.max(1, n) : Math.max(0, n);
+    draft[i].link = q('.f-link');
+  });
+}
+function drawEdit(){
+  document.getElementById('editList').innerHTML = draft.map((t,i) => `
+    <div class="edit">
+      <div class="r"><input class="em f-emoji" value="${esc(t.emoji)}"><input class="f-name" value="${esc(t.name)}"></div>
+      <div class="r">
+        <div style="flex:1"><label>Tür</label><select class="f-type">
+          <option value="min" ${t.type==='min'?'selected':''}>Günlük (öneri dk, 0 = yok)</option>
+          <option value="week" ${t.type==='week'?'selected':''}>Haftada kaç gün</option></select></div>
+        <div style="width:110px"><label>Hedef</label><input class="f-target" type="number" inputmode="numeric" min="0" value="${t.target}"></div>
+      </div>
+      <label>Bağlantı (isteğe bağlı)</label><input class="f-link" placeholder="https://..." value="${esc(t.link||'')}">
+      <div class="r" style="margin:10px 0 0">
+        <button class="ghost" onclick="moveTask(${i},-1)">↑</button><button class="ghost" onclick="moveTask(${i},1)">↓</button>
+        <button class="ghost" style="margin-left:auto;color:#ff9fb1" onclick="delTask(${i})">Sil</button>
+      </div>
+    </div>`).join('');
+}
+function addTask(){ readDraft(); draft.push({id:'t'+Date.now().toString(36), emoji:'⭐', name:'Yeni hedef', type:'min', target:0}); drawEdit(); }
+function delTask(i){ readDraft(); if (confirm(`"${draft[i].name}" silinsin mi? (Geçmiş kayıtları silinmez)`)) { draft.splice(i,1); drawEdit(); } }
+function moveTask(i,dir){ readDraft(); const j=i+dir; if (j<0||j>=draft.length) return; [draft[i],draft[j]]=[draft[j],draft[i]]; drawEdit(); }
+function saveEdit(){
+  readDraft(); state.tasks = draft;
+  if (state.timer && !draft.some(t => t.id === state.timer.id)) state.timer = null;
+  save(); closeModal('editModal'); render();
+}
+
+// ---- yedek ----
+function openBackup(){ document.getElementById('backupText').value = JSON.stringify(state); document.getElementById('backupModal').classList.add('open'); }
+async function copyBackup(){
+  const ta = document.getElementById('backupText');
+  try { await navigator.clipboard.writeText(ta.value); alert('Kopyalandı. Notlar\'a yapıştırabilirsin.'); }
+  catch(e) { ta.select(); document.execCommand('copy'); alert('Kopyalandı.'); }
+}
+function restoreBackup(){
+  try {
+    const s = JSON.parse(document.getElementById('backupText').value);
+    if (!Array.isArray(s.tasks) || typeof s.log !== 'object') throw 0;
+    if (!confirm('Mevcut kayıtların yerine bu yedek yüklensin mi?')) return;
+    state = {tasks: s.tasks, log: s.log || {}, done: s.done || {}, timer: s.timer || null};
+    save(); closeModal('backupModal'); render(); alert('Yedek yüklendi.');
+  } catch(e) { alert('Bu metin geçerli bir yedek değil.'); }
+}
+
+// ---- döngü ----
+let lastDay = dkey(new Date());
+setInterval(() => {
+  const d = dkey(new Date());
+  if (d !== lastDay) { lastDay = d; render(); return; }
+  const c = document.querySelector('.clock'); if (c) c.textContent = elapsedText();
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+render();
+</script>
+</body>
+</html>
